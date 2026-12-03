@@ -2279,7 +2279,7 @@ body {
 }
 
 #hanging-sign-text {
-  font-family: var(--font-sans);
+  font-family: "Inter", sans-serif;
   font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.05em;

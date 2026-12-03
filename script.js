@@ -515,16 +515,18 @@
       return;
     }
 
-    const fallbackText = visitorStatusLine.textContent.trim() || 'Last visitor from somewhere on Earth.';
+    const fallbackText = visitorStatusLine.textContent.trim() || 'Hello from somewhere on Earth.';
     const [lastLocation, currentLocation] = await Promise.all([
       readLastVisitorLocation(),
       fetchCurrentVisitorLocation()
     ]);
 
+    // Only claim "last visitor" when a real shared store provided it;
+    // otherwise be honest that this is the current visitor's location.
     if (lastLocation) {
       visitorStatusLine.textContent = `Last visitor from ${lastLocation}.`;
     } else if (currentLocation) {
-      visitorStatusLine.textContent = `Last visitor from ${currentLocation}.`;
+      visitorStatusLine.textContent = `You're visiting from ${currentLocation}.`;
     } else {
       visitorStatusLine.textContent = fallbackText;
     }
@@ -1086,10 +1088,12 @@
         { transform: `translate3d(${x + driftX}px, ${y + driftY}px, 0) scale(0.9) rotate(${rotate}deg)`, opacity: 0 }
       ], { duration, easing: 'cubic-bezier(0.18, 0.9, 0.3, 1)', fill: 'forwards' });
 
-      animation.addEventListener('finish', () => {
+      const cleanup = () => {
         activeParticles.delete(particle);
         particle.remove();
-      }, { once: true });
+      };
+      animation.addEventListener('finish', cleanup, { once: true });
+      animation.addEventListener('cancel', cleanup, { once: true });
     }
 
     function getActiveEmojis() {
